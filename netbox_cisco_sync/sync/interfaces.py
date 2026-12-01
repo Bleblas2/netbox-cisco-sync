@@ -254,9 +254,9 @@ def sync_mac(interface, value, result):
 
     # MAC może już należeć do innego interfejsu, ponieważ fizyczny port oraz
     # subinterfejs bywają raportowane przez vManage z tym samym adresem.
+    content_type = ContentType.objects.get_for_model(interface)
     mac = MACAddress.objects.filter(mac_address=value).first()
     if mac is None:
-        content_type = ContentType.objects.get_for_model(interface)
         mac = MACAddress.objects.create(
             mac_address=value,
             assigned_object_type=content_type,
@@ -265,9 +265,15 @@ def sync_mac(interface, value, result):
         result.macs_created += 1
         result.created_objects.append(mac)
     record_synced_object(result, mac)
-    if hasattr(interface, "primary_mac_id") and interface.primary_mac_id is None:
-        interface.primary_mac = mac
-        interface.save(update_fields=("primary_mac",))
+    # Primary MAC musi być przypisany do tego interfejsu. Współdzielony MAC
+    # innego portu pozostawiamy bez przenoszenia i bez zmiany jego właściciela.
+    if (
+        interface.primary_mac_address_id is None
+        and mac.assigned_object_type_id == content_type.pk
+        and mac.assigned_object_id == interface.pk
+    ):
+        interface.primary_mac_address = mac
+        interface.save(update_fields=("primary_mac_address",))
 
 
 def interface_type(row, settings=None):

@@ -15,3 +15,8 @@ venv
 .coverage
 htmlcov
 tests
+
+.temp
+.aws
+scripts
+AGENTS.md

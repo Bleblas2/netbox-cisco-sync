@@ -599,6 +599,9 @@ class SyncRun(NetBoxModel):
                 except (ProtectedError, RestrictedError):
                     blocked.append(instance)
             pending = blocked
+        # Usunięcie Device zeruje FK w bazie, ale lokalna instancja runa może
+        # nadal wskazywać usunięty obiekt. Odśwież relację przed zapisem audytu.
+        self.refresh_from_db(fields=("device",))
         self.reverted = True
         self.save(update_fields=("reverted", "last_updated"))
         return deleted

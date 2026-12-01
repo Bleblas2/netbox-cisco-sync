@@ -74,7 +74,7 @@ Reported tested versions:
 |---|---|
 | Cisco Catalyst SD-WAN Manager (vManage) | 20.12–20.18.2.1 |
 | Cisco Catalyst Center | 2.3.3–3.6.1 |
-| NetBox | 4.6.1–4.6.9 |
+| NetBox | 4.6.1–4.6.9, 4.7.6 |
 
 ### Cisco vManage
 
@@ -151,7 +151,7 @@ are platform-specific and must not be interchanged.
 
 ### Requirements
 
-- NetBox 4.6.x; see [COMPATIBILITY.md](COMPATIBILITY.md).
+- NetBox 4.6.0–4.7.6; see [COMPATIBILITY.md](COMPATIBILITY.md).
 - Device Types from the NetBox Device Type Library.
 - Python supported by the selected NetBox release;
 - a NetBox worker for queued and scheduled synchronization;
@@ -351,6 +351,12 @@ Source-specific API access and normalization live in
 
 The plugin was tested in sandbox environments and in production installations.
 The test setup included NetBox 4.6.x, Python 3.14.4, and Docker Desktop with WSL2.
+
+NetBox 4.7.6 was also checked in a separate Docker environment, including an
+upgrade from 4.6.5. Tests covered cached Preview, Apply, repeated Apply, Revert,
+IPv4/IPv6, MAC addresses, VLANs, LAG, bridge, and bulk jobs for all platforms.
+Bulk job tests used simulated Cisco APIs. Existing breakout settings are
+preserved; automatic discovery of breakout relationships is not implemented.
 
 Production testing covered the following sources:
 

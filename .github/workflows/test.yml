@@ -26,25 +26,35 @@ jobs:
           - 6379:6379
     steps:
       - uses: actions/checkout@v4
-      - name: Build test image
-        run: docker build --build-arg NETBOX_IMAGE=netboxcommunity/netbox:v4.6.3 -t cisco-sync-test .
+      - name: Build test images
+        run: |
+          docker build --build-arg NETBOX_IMAGE=netboxcommunity/netbox:v4.6.3 -t cisco-sync-test .
+          docker build --build-arg NETBOX_IMAGE=netboxcommunity/netbox:v4.7.6-5.1.2 -t cisco-sync-test-47 .
       - name: Prepare plugin configuration
         run: |
           cat > "$RUNNER_TEMP/cisco-sync-plugins.py" <<'PY'
           PLUGINS = ["netbox_cisco_sync"]
           PLUGINS_CONFIG = {"netbox_cisco_sync": {}}
           PY
-      - name: Check installation and migrations
+      - name: Check installation, migrations, and upgrade to NetBox 4.7.6
         run: |
-          docker run --rm --network host --user root \
-            -e DB_HOST=127.0.0.1 -e DB_NAME=netbox -e DB_USER=netbox -e DB_PASSWORD=ci-only-password \
-            -e REDIS_HOST=127.0.0.1 -e REDIS_CACHE_HOST=127.0.0.1 \
-            -e SECRET_KEY=ci-only-key-not-for-production-012345678901234567890123456789012345 \
-            -e API_TOKEN_PEPPER_1=ci-only-pepper-not-for-production-012345678901234567890123456789012345 \
-            -v "$RUNNER_TEMP/cisco-sync-plugins.py:/etc/netbox/config/plugins.py:ro" \
-            --entrypoint /bin/sh cisco-sync-test -ec '
-              export PYTHONPATH=/opt/netbox/netbox
-              python /opt/netbox/netbox/manage.py migrate --noinput
-              python /opt/netbox/netbox/manage.py check
-              python /opt/netbox/netbox/manage.py makemigrations netbox_cisco_sync --check --dry-run
-            '
+          check_installation() {
+            docker run --rm --network host --user root \
+              -e DB_HOST=127.0.0.1 -e DB_NAME="$2" -e DB_USER=netbox -e DB_PASSWORD=ci-only-password \
+              -e REDIS_HOST=127.0.0.1 -e REDIS_CACHE_HOST=127.0.0.1 \
+              -e SECRET_KEY=ci-only-key-not-for-production-012345678901234567890123456789012345 \
+              -e API_TOKEN_PEPPER_1=ci-only-pepper-not-for-production-012345678901234567890123456789012345 \
+              -v "$RUNNER_TEMP/cisco-sync-plugins.py:/etc/netbox/config/plugins.py:ro" \
+              --entrypoint /bin/sh "$1" -ec '
+                export PYTHONPATH=/opt/netbox/netbox
+                python /opt/netbox/netbox/manage.py migrate --noinput
+                python /opt/netbox/netbox/manage.py check
+                python /opt/netbox/netbox/manage.py makemigrations netbox_cisco_sync --check --dry-run
+              '
+          }
+          check_installation cisco-sync-test netbox
+          check_installation cisco-sync-test-47 netbox
+          docker run --rm --network host -e PGPASSWORD=ci-only-password postgres:18-alpine \
+            psql -h 127.0.0.1 -U netbox -d netbox -v ON_ERROR_STOP=1 \
+            -c 'CREATE DATABASE netbox47 OWNER netbox'
+          check_installation cisco-sync-test-47 netbox47

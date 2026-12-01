@@ -1,3 +1,28 @@
-{% extends 'generic/object_delete.html' %}
-{% block title %}Revert vManage Sync Run #{{ object.pk }}{% endblock %}
-{% block message %}<p>Delete only the objects created by this run? Existing objects and recorded updates are not reverted.</p>{% endblock %}
+{% extends 'base/layout.html' %}
+
+{% block title %}Revert Sync Run #{{ object.pk }}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col col-md-8 col-lg-6">
+      <div class="card">
+        <h2 class="card-header">Confirm Revert for Sync Run #{{ object.pk }}</h2>
+        <div class="card-body">
+          <p>Delete only the objects created by this run? Existing objects and recorded updates are not reverted.</p>
+          {% if not object.can_revert %}
+            <p class="text-muted mb-0">This run has no objects available to revert.</p>
+          {% endif %}
+        </div>
+        <div class="card-footer text-end">
+          <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+          {% if object.can_revert %}
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Revert</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
