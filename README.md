@@ -12,7 +12,7 @@ Discovery → Site mapping → Enable → Refresh interfaces → Preview → App
 
 ![NetBox Cisco Sync workflow](docs/images/netbox-cisco-sync-demo.gif)
 
-> **Current status:** version `1.0.2` supports vManage, Catalyst Center, and
+> **Current status:** version `1.0.3` supports vManage, Catalyst Center, and
 > Meraki through the complete Discovery/Refresh/Preview/Apply workflow.
 
 ## Contents
@@ -37,7 +37,7 @@ Discovery → Site mapping → Enable → Refresh interfaces → Preview → App
 - Maps discovered devices to existing NetBox Sites.
 - Lets an operator enable individual devices, enable selected devices in bulk,
   and select interfaces. Bulk actions and the per-row Enabled button preserve
-  device selection when returning to the inventory list.
+  Quick Search and device selection when returning to the inventory list.
 - Builds an exact Preview snapshot before Apply.
 - Creates or updates NetBox Devices, Interfaces, IP addresses, MAC addresses,
   primary IP assignments, and FHRP/VRRP objects when supported by the source.

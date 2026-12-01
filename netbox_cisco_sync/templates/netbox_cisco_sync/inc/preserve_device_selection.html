@@ -2,7 +2,30 @@
 (function () {
   const key = "netbox-cisco-sync-selection:" + window.location.pathname;
   const boxes = () => Array.from(document.querySelectorAll('input[name="pk"]'));
+  const search = document.getElementById("quicksearch");
+  if (search) {
+    // NetBox filtruje tabelę przez HTMX, ale nie odtwarza tekstu pola z URL.
+    search.value = new URL(window.location.href).searchParams.get("q") || "";
+    const clear = document.getElementById("quicksearch_clear");
+    if (clear) clear.classList.toggle("invisible", !search.value);
+  }
+  function saveSearch() {
+    if (!search) return;
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("q") || "") === search.value) return;
+    if (search.value) url.searchParams.set("q", search.value);
+    else url.searchParams.delete("q");
+    // Nowa fraza zaczyna wyszukiwanie od pierwszej strony; inne filtry zostają.
+    url.searchParams.delete("page");
+    window.history.replaceState(window.history.state, "", url);
+  }
+  if (search) {
+    search.addEventListener("input", saveSearch);
+    // Przycisk czyszczenia NetBox wysyła zdarzenie search bez bubblingu.
+    search.addEventListener("search", saveSearch);
+  }
   function save() {
+    saveSearch();
     sessionStorage.setItem(key, JSON.stringify(boxes().filter((box) => box.checked).map((box) => box.value)));
   }
   document.addEventListener("change", function (event) {
