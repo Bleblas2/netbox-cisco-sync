@@ -1,0 +1,54 @@
+{{ bulk_job_return|json_script:"cisco-sync-job-return-data" }}
+<div id="cisco-sync-job-return-notice" class="alert alert-info d-none">
+  After all devices finish successfully, you will return to your device list.
+  <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="cisco-sync-job-return-cancel">Stay on this job</button>
+</div>
+<script>
+(function () {
+  const config = JSON.parse(document.getElementById("cisco-sync-job-return-data").textContent);
+  const key = "netbox-cisco-sync-job-return:" + config.jobId;
+  const notice = document.getElementById("cisco-sync-job-return-notice");
+  let target;
+  try {
+    if (config.returnUrl) sessionStorage.setItem(key, config.returnUrl);
+    target = sessionStorage.getItem(key);
+  } catch (error) { return; }
+  if (!target) return;
+  const destination = new URL(target, window.location.origin);
+  if (destination.origin !== window.location.origin || destination.pathname !== config.listUrl) return;
+  notice.classList.remove("d-none");
+  let cancelled = false;
+  document.getElementById("cisco-sync-job-return-cancel").addEventListener("click", function () {
+    cancelled = true;
+    sessionStorage.removeItem(key);
+    notice.classList.add("d-none");
+  });
+  async function check() {
+    if (cancelled) return;
+    try {
+      const response = await fetch(config.apiUrl, {credentials: "same-origin", headers: {Accept: "application/json"}});
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403 || response.status === 404) return;
+      } else {
+        const job = await response.json();
+        const status = job.status.value;
+        if (["completed", "failed", "errored"].includes(status)) {
+          sessionStorage.removeItem(key);
+          notice.classList.add("d-none");
+          const outcome = job.data && job.data.cisco_sync_outcome;
+          if (!cancelled && status === "completed" && !job.error && outcome && outcome.success === true &&
+              outcome.total > 0 && outcome.ok === outcome.total && outcome.failed === 0 &&
+              outcome.skipped === 0 && outcome.timed_out === false) {
+            window.location.replace(destination.href);
+          }
+          return;
+        }
+      }
+    } catch (error) {
+      // Przejściowy błąd odczytu statusu nie może oznaczać sukcesu zadania.
+    }
+    if (!cancelled) window.setTimeout(check, 2000);
+  }
+  check();
+})();
+</script>

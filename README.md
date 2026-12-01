@@ -12,7 +12,7 @@ Discovery → Site mapping → Enable → Refresh interfaces → Preview → App
 
 ![NetBox Cisco Sync workflow](docs/images/netbox-cisco-sync-demo.gif)
 
-> **Current status:** version `1.0.1` supports vManage, Catalyst Center, and
+> **Current status:** version `1.0.2` supports vManage, Catalyst Center, and
 > Meraki through the complete Discovery/Refresh/Preview/Apply workflow.
 
 ## Contents

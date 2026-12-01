@@ -39,7 +39,38 @@ class CatalystCenterClient:
         return self
 
     def get_devices(self):
-        return self._response("/dna/intent/api/v1/network-device")
+        """Pobierz całe inventory przed lokalnym filtrowaniem Family lub Role."""
+        path = "/dna/intent/api/v1/network-device"
+        offset = 1
+        limit = 500
+        rows = []
+        seen_ids = set()
+        while True:
+            response = self._request("get", path, params={"offset": offset, "limit": limit})
+            if response.status_code == 204:
+                return rows
+            if not response.ok:
+                snippet = response.text[:300].replace("\n", " ")
+                raise CatalystCenterError(
+                    f"GET {path} failed (HTTP {response.status_code}): {snippet}"
+                )
+            try:
+                payload = response.json()
+            except ValueError as exc:
+                raise CatalystCenterError(f"GET {path} did not return JSON.") from exc
+            page = payload.get("response") if isinstance(payload, dict) else None
+            if not isinstance(page, list) or any(not isinstance(row, dict) for row in page):
+                raise CatalystCenterError(f"GET {path} returned an invalid device list.")
+            page_ids = {str(row.get("id") or row.get("instanceUuid") or "") for row in page}
+            # Jeśli CCC ignoruje offset, nie zapętlaj Discovery i nie zwracaj
+            # pierwszej strony jako rzekomo kompletnego inventory.
+            if page and "" not in page_ids and page_ids.issubset(seen_ids):
+                raise CatalystCenterError(f"GET {path} repeated devices at offset {offset}.")
+            seen_ids.update(page_ids)
+            rows.extend(page)
+            if len(page) < limit:
+                return rows
+            offset += len(page)
 
     def get_sites(self):
         return self._response("/dna/intent/api/v1/site")
@@ -97,12 +128,25 @@ class CatalystCenterClient:
 
     def get_port_channel(self, device_id, interface_id):
         """Odczytaj członków LAG po identyfikatorze z listy interfejsów CCC."""
-        payload = self._json(
-            f"/dna/intent/api/v1/networkDevices/{device_id}/portChannels/{interface_id}"
-        )
-        value = payload.get("response") if isinstance(payload, dict) else None
-        if not isinstance(value, dict) or "interfaces" not in value:
+        path = f"/dna/intent/api/v1/networkDevices/{device_id}/portChannels/{interface_id}"
+        response = self._request("get", path)
+        # Brak rekordu LAG nie oznacza braku interfejsu w ogólnym inventory.
+        if response.status_code in {204, 404}:
+            return None
+        if not response.ok:
+            snippet = response.text[:300].replace("\n", " ")
+            raise CatalystCenterError(f"GET {path} failed (HTTP {response.status_code}): {snippet}")
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise CatalystCenterError(f"GET {path} did not return JSON.") from exc
+        if not isinstance(payload, dict) or "response" not in payload:
             raise CatalystCenterError("Port channel response did not contain membership data.")
+        value = payload["response"]
+        if value is None or value == [] or value == {}:
+            return None
+        if not isinstance(value, dict):
+            raise CatalystCenterError("Invalid port channel response.")
         return value
 
     def get_device_stack(self, device_id):
