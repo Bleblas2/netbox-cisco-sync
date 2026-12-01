@@ -310,6 +310,18 @@ class BulkMerakiInterfaceRefreshJob(TimedSyncJob):
         )
 
 
+def record_bulk_outcome(runner, *, total, ok, skipped=0, failed=0, timed_out=False):
+    """Zapisz wynik serii niezależnie od technicznego statusu zakończenia joba."""
+    data = dict(runner.job.data or {})
+    data["cisco_sync_outcome"] = {
+        "total": total, "ok": ok, "skipped": skipped, "failed": failed,
+        "timed_out": timed_out,
+        "success": total > 0 and ok == total and skipped == 0 and failed == 0 and not timed_out,
+    }
+    runner.job.data = data
+    runner.job.save(update_fields=("data",))
+
+
 def _with_session_budget(callback):
     """Przekaż wspólny budżet do żądań wykonywanych przez collectory."""
     @wraps(callback)
@@ -338,6 +350,11 @@ def apply_configs(job, source_name, configs, apply_device):
             counts[status] += 1
     except JobTimeoutException:
         timed_out = True
+    record_bulk_outcome(
+        job, total=total, ok=counts[SyncStatusChoices.OK],
+        skipped=counts[SyncStatusChoices.SKIPPED], failed=counts[SyncStatusChoices.FAILED],
+        timed_out=timed_out,
+    )
     message = source_bulk_result_message(source_name, total, counts)
     if timed_out:
         remaining = total - sum(counts.values())
@@ -379,6 +396,7 @@ def refresh_interface_configs(job, source_name, configs, collector):
                 job.logger.error(f"{config}: {exc}")
     except JobTimeoutException:
         timed_out = True
+    record_bulk_outcome(job, total=total, ok=refreshed, failed=failed, timed_out=timed_out)
     message = (
         f"{source_name} interface refresh finished: {total} selected, "
         f"{refreshed} refreshed, {failed} failed. "

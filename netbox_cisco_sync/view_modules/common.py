@@ -1,10 +1,13 @@
 """Wspólne klasy bazowe widoków urządzeń wszystkich platform Cisco."""
 
+from urllib.parse import urlencode, urlsplit
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import View
@@ -408,6 +411,20 @@ class BulkEnableSelectedView(LoginRequiredMixin, View):
         return redirect(self.list_url_name)
 
 
+def redirect_to_bulk_job(request, job, list_url_name):
+    """Przekaż bezpieczny adres listy z filtrami do standardowej strony joba."""
+    list_path = reverse(list_url_name)
+    referer = request.META.get("HTTP_REFERER", "")
+    if (url_has_allowed_host_and_scheme(referer, allowed_hosts={request.get_host()},
+                                        require_https=request.is_secure())
+            and urlsplit(referer).path == list_path):
+        parsed = urlsplit(referer)
+        return_url = parsed.path + ("?" + parsed.query if parsed.query else "")
+    else:
+        return_url = list_path + ("?" + request.GET.urlencode() if request.GET else "")
+    return redirect(job.get_absolute_url() + "?" + urlencode({"cisco_sync_return": return_url}))
+
+
 class BulkInterfaceRefreshView(LoginRequiredMixin, View):
     """Zakolejkuj platformowy Refresh zaznaczonych rekordów bez Apply."""
 
@@ -437,7 +454,7 @@ class BulkInterfaceRefreshView(LoginRequiredMixin, View):
             return redirect(active_job.get_absolute_url())
         job = self.job_class.enqueue(user=request.user, config_ids=config_ids)
         messages.success(request, f"Queued interface refresh for {len(config_ids)} {self.source_name} device(s). No Apply will be performed.")
-        return redirect(job.get_absolute_url())
+        return redirect_to_bulk_job(request, job, self.list_url_name)
 
 
 class BulkApplySelectedView(LoginRequiredMixin, View):
@@ -504,7 +521,7 @@ class BulkApplySelectedView(LoginRequiredMixin, View):
             request,
             f"Queued Apply for {len(config_ids)} selected {self.source_name} device(s).{suffix}",
         )
-        return redirect(job.get_absolute_url())
+        return redirect_to_bulk_job(request, job, self.list_url_name)
 
 
 class DeviceEditRedirectView(LoginRequiredMixin, View):

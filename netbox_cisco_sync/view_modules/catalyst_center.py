@@ -22,6 +22,7 @@ from ..jobs import (
 from ..models import CatalystCenterConfig, DeviceCatalystCenterConfig
 
 from .common import (
+    redirect_to_bulk_job,
     BulkApplySelectedAction,
     BulkApplySelectedView,
     BulkEnableSelectedAction,
@@ -141,7 +142,7 @@ class BulkCatalystCenterInterfaceRefreshView(LoginRequiredMixin, View):
             f"Queued interface refresh for {len(config_ids)} Catalyst Center device(s). "
             "No Apply will be performed.",
         )
-        return redirect(job.get_absolute_url())
+        return redirect_to_bulk_job(request, job, self.list_url_name)
 
 
 @register_model_view(DeviceCatalystCenterConfig, name="bulk_apply_selected", path="apply-selected", detail=False)
