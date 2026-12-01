@@ -1,7 +1,8 @@
 # Publishing
 
-The package version is `1.0.1`. Keep `pyproject.toml`,
-`netbox_cisco_sync/__init__.py`, and `COMPATIBILITY.md` in sync.
+The package version is `1.0.2`. Keep `pyproject.toml`,
+`netbox_cisco_sync/__init__.py`, `README.md`, `COMPATIBILITY.md`, and this
+publishing guide in sync. Keep older releases in the compatibility matrix.
 
 ## Before making the repository public
 
@@ -42,5 +43,5 @@ this process. Use the Installation checks workflow for validation without public
 Regression tests remain local and are excluded from Git, the source archive,
 and Docker builds. Run them in the local demo environment before release.
 
-Use a release tag that matches the package version, such as `v1.0.1`, and
+Use a release tag that matches the package version, such as `v1.0.2`, and
 describe supported platforms, compatibility, and migration limits in its notes.
