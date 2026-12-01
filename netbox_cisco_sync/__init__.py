@@ -70,7 +70,7 @@ class NetBoxCiscoSyncConfig(PluginConfig):
     author_email = "bleblas@gmail.com"
     base_url = "cisco-sync"
     min_version = "4.6.0"
-    max_version = "4.6.99"
+    max_version = "4.7.6"
     required_settings = []
     default_settings = DEFAULT_PLUGIN_SETTINGS
 

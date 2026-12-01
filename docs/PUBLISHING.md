@@ -3,6 +3,7 @@
 The package version is `1.0.2`. Keep `pyproject.toml`,
 `netbox_cisco_sync/__init__.py`, `README.md`, `COMPATIBILITY.md`, and this
 publishing guide in sync. Keep older releases in the compatibility matrix.
+The supported NetBox range for this release is `4.6.0` to `4.7.6`.
 
 ## Before making the repository public
 
@@ -14,6 +15,7 @@ publishing guide in sync. Keep older releases in the compatibility matrix.
   of the public commit. `.plan` is already tracked; its ignore rule alone does
   not remove it from Git.
 - Run the Installation checks workflow on GitHub and require it to pass before release.
+  It checks NetBox 4.6.3, the upgrade to 4.7.6, and a fresh 4.7.6 database.
   Local checks do not confirm that the hosted workflow works.
 - Confirm the license and attribution for adapted code.
 
