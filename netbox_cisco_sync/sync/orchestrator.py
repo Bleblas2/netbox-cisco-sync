@@ -26,6 +26,13 @@ def sync_collected_device(config, data, settings, *, apply=False):
     from dcim.models import Device
 
     result = SyncResult()
+    for row in data.interfaces:
+        if not row.lag_membership_known:
+            result.warnings.append(
+                f"{row.name}: source did not provide LAG membership; "
+                "physical interfaces are imported without inferred membership, "
+                "and existing NetBox LAG assignments are preserved."
+            )
     # Samo wykrycie Edge, w szczególności huba, nie może spowodować zapisu.
     if not config.enabled:
         result.skipped = True

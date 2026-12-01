@@ -72,5 +72,8 @@ class CatalystCenterConnector(BaseConnector):
             if not interface_id:
                 raise CatalystCenterError(f"Port channel {lag.name} has no interface ID.")
             details = self.client.get_port_channel(device.uuid, interface_id)
+            if details is None:
+                lag.lag_membership_known = False
+                continue
             merge_port_channel_members(device, lag, details)
         return device

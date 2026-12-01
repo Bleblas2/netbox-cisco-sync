@@ -24,6 +24,8 @@ class CollectedInterface:
     tagged_vlans: list[int] = field(default_factory=list)
     bridge_name: str = ""
     lag_name: str = ""
+    # False oznacza, że źródło nie udostępniło członkostwa tego LAG.
+    lag_membership_known: bool = True
     # None oznacza brak zapisanej decyzji i użycie domyślnych reguł platformy.
     selected: bool | None = None
     present: bool = True

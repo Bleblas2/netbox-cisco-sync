@@ -271,8 +271,12 @@ def merge_port_channel_members(device, lag, details):
     """Powiąż wyłącznie fizyczne porty wskazane przez endpoint szczegółów LAG."""
     if details.get("networkDeviceId") != device.uuid or str(details.get("name") or "").casefold() != lag.name.casefold():
         raise CatalystCenterError(f"Port channel response does not match {lag.name} or device.")
-    members = details.get("interfaces")
+    if "interfaces" not in details:
+        lag.lag_membership_known = False
+        return device
+    members = details["interfaces"]
     if members is None:
+        lag.lag_membership_known = False
         return device
     if not isinstance(members, list):
         raise CatalystCenterError(f"Invalid member list for {lag.name}.")

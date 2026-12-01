@@ -463,6 +463,7 @@ class DiscoveredInterface(NetBoxModel):
     tagged_vlans = models.JSONField(default=list, blank=True)
     bridge_name = models.CharField(max_length=255, blank=True)
     lag_name = models.CharField(max_length=255, blank=True)
+    lag_membership_known = models.BooleanField(default=True)
     selected = models.BooleanField(default=True)
     present = models.BooleanField(default=True)
     last_seen = models.DateTimeField(null=True, blank=True)

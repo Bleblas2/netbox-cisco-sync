@@ -97,12 +97,25 @@ class CatalystCenterClient:
 
     def get_port_channel(self, device_id, interface_id):
         """Odczytaj członków LAG po identyfikatorze z listy interfejsów CCC."""
-        payload = self._json(
-            f"/dna/intent/api/v1/networkDevices/{device_id}/portChannels/{interface_id}"
-        )
-        value = payload.get("response") if isinstance(payload, dict) else None
-        if not isinstance(value, dict) or "interfaces" not in value:
+        path = f"/dna/intent/api/v1/networkDevices/{device_id}/portChannels/{interface_id}"
+        response = self._request("get", path)
+        # Brak rekordu LAG nie oznacza braku interfejsu w ogólnym inventory.
+        if response.status_code in {204, 404}:
+            return None
+        if not response.ok:
+            snippet = response.text[:300].replace("\n", " ")
+            raise CatalystCenterError(f"GET {path} failed (HTTP {response.status_code}): {snippet}")
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise CatalystCenterError(f"GET {path} did not return JSON.") from exc
+        if not isinstance(payload, dict) or "response" not in payload:
             raise CatalystCenterError("Port channel response did not contain membership data.")
+        value = payload["response"]
+        if value is None or value == [] or value == {}:
+            return None
+        if not isinstance(value, dict):
+            raise CatalystCenterError("Invalid port channel response.")
         return value
 
     def get_device_stack(self, device_id):
