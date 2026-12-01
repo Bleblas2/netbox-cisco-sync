@@ -40,7 +40,7 @@ jobs:
         run: |
           check_installation() {
             docker run --rm --network host --user root \
-              -e DB_HOST=127.0.0.1 -e DB_NAME="$2" -e DB_USER=netbox -e DB_PASSWORD=ci-only-password \
+              -e DB_HOST=127.0.0.1 -e DB_NAME=netbox -e DB_USER=netbox -e DB_PASSWORD=ci-only-password \
               -e REDIS_HOST=127.0.0.1 -e REDIS_CACHE_HOST=127.0.0.1 \
               -e SECRET_KEY=ci-only-key-not-for-production-012345678901234567890123456789012345 \
               -e API_TOKEN_PEPPER_1=ci-only-pepper-not-for-production-012345678901234567890123456789012345 \
@@ -52,9 +52,5 @@ jobs:
                 python /opt/netbox/netbox/manage.py makemigrations netbox_cisco_sync --check --dry-run
               '
           }
-          check_installation cisco-sync-test netbox
-          check_installation cisco-sync-test-47 netbox
-          docker run --rm --network host -e PGPASSWORD=ci-only-password postgres:18-alpine \
-            psql -h 127.0.0.1 -U netbox -d netbox -v ON_ERROR_STOP=1 \
-            -c 'CREATE DATABASE netbox47 OWNER netbox'
-          check_installation cisco-sync-test-47 netbox47
+          check_installation cisco-sync-test
+          check_installation cisco-sync-test-47

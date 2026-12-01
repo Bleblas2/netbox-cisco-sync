@@ -2,6 +2,7 @@
 
 | Plugin Release | Minimum NetBox Version | Maximum NetBox Version |
 |----------------|------------------------|------------------------|
+| 1.0.3          | 4.6.0                  | 4.7.6                  |
 | 1.0.2          | 4.6.0                  | 4.7.6                  |
 | 1.0.1          | 4.6.0                  | 4.6.x                  |
 
@@ -9,7 +10,7 @@ These limits match the plugin configuration. Reported test version ranges and
 source inventory sizes are listed in [README.md](README.md). They do not mean
 that every version or every device was tested in a single synchronization job.
 
-Release 1.0.2 passed regression tests on NetBox 4.6.5 and 4.7.6:
+Releases 1.0.2 and 1.0.3 passed regression tests on NetBox 4.6.5 and 4.7.6:
 
 | NetBox | Docker release | Automated tests | Smoke tests |
 |--------|----------------|-----------------|-------------|
@@ -27,3 +28,9 @@ plugin errors and are not changes required only by NetBox 4.7.
 
 Existing breakout channel settings are preserved. Automatic discovery of
 breakout channel relationships is not implemented.
+
+Release 1.0.3 preserves Quick Search when enabling devices and returning from
+bulk Refresh or Apply. The search text, other URL filters, sorting, and device
+selection are kept on all three platform lists.
+Quick Search was checked on both versions, including clearing the field,
+special characters, and searching from the second page.

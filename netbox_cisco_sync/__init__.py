@@ -2,7 +2,7 @@
 
 from netbox.plugins import PluginConfig
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 
 DEFAULT_PLUGIN_SETTINGS = {
     # Czas jednej zbiorczej sesji Refresh lub Apply, w sekundach.
