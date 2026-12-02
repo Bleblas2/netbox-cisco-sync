@@ -6,16 +6,18 @@ inventory from Cisco Catalyst SD-WAN (vManage), Catalyst Center (DNA) and Meraki
 Connections to Cisco platforms are read-only. Source collection and NetBox
 changes are deliberately separated through a shared workflow:
 
-```text
-Discovery → Site mapping → Enable → Refresh interfaces → Preview → Apply → Sync Run → optional Revert
-```
+[![NetBox](https://img.shields.io/badge/NetBox-4.6%2B-blue)](https://github.com/netbox-community/netbox)
+[![NetBox](https://img.shields.io/badge/NetBox-4.7%2B-blue)](https://github.com/netbox-community/netbox)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Cisco Developed](https://static.production.devnetcloud.com/codeexchange/assets/images/cisco-developed.svg)](https://developer.cisco.com/codeexchange/github/repo/Bleblas2/netbox-cisco-sync)
 
 ![NetBox Cisco Sync workflow](docs/images/netbox-cisco-sync-demo.gif)
 
-> **Current status:** version `1.0.3` supports vManage, Catalyst Center, and
-> Meraki through the complete Discovery/Refresh/Preview/Apply workflow.
-
-## Contents
+```text
+Discovery → Site mapping → Enable → Refresh interfaces → Preview → Apply → Sync Run → optional Revert
+```
+## Table of contents
 
 - [What It Does](#what-it-does)
 - [Safety Model](#safety-model)
