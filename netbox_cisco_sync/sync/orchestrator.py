@@ -6,7 +6,7 @@ from ..plugin_settings import plugin_setting
 from .addresses import candidate_ip_rows, sync_addresses
 from .device_custom_fields import sync_switch_stack_fields
 from .fhrp import sync_fhrp
-from .interfaces import sync_interfaces, syncable_interface_rows, valid_mac
+from .interfaces import interface_is_selected, sync_interfaces, syncable_interface_rows, valid_mac
 from .result import SyncResult, record_synced_object, update_fields
 from .sites import sync_site_meraki_id, sync_site_sdwan_id
 from .tags import tag_synced_objects
@@ -26,12 +26,28 @@ def sync_collected_device(config, data, settings, *, apply=False):
     from dcim.models import Device
 
     result = SyncResult()
+    selected_rows = syncable_interface_rows(data.interfaces, settings, config=config)
+    members_by_lag = {}
+    for row in selected_rows:
+        if row.lag_name:
+            members_by_lag.setdefault(row.lag_name.casefold(), []).append(row.name)
+    for lag in selected_rows:
+        members = members_by_lag.get(lag.name.casefold(), [])
+        if members and (
+            (settings.ignore_disabled_interfaces and not lag.admin_up)
+            or not interface_is_selected(lag, settings, config=config)
+        ):
+            result.warnings.append(
+                f"{lag.name}: included as a required LAG for {', '.join(members)}; "
+                "source administrative state is preserved."
+            )
     for row in data.interfaces:
         if not row.lag_membership_known:
             result.warnings.append(
                 f"{row.name}: source did not provide LAG membership; "
                 "physical interfaces are imported without inferred membership, "
                 "and existing NetBox LAG assignments are preserved."
+                + (f" {row.lag_membership_error}" if row.lag_membership_error else "")
             )
     # Samo wykrycie Edge, w szczególności huba, nie może spowodować zapisu.
     if not config.enabled:

@@ -10,7 +10,7 @@ from .models import (
     DeviceVmanageConfig,
     DiscoveredInterface,
 )
-from .sync.interfaces import interface_is_selected, nominal_interface_speed_mbps
+from .sync.interfaces import include_required_lags, interface_is_selected, nominal_interface_speed_mbps
 
 
 def config_relation(config):
@@ -89,6 +89,7 @@ def refresh_interface_cache(config, data, settings):
             "bridge_name": source_row.bridge_name,
             "lag_name": source_row.lag_name,
             "lag_membership_known": source_row.lag_membership_known,
+            "lag_membership_error": source_row.lag_membership_error,
             "selected": selected,
             "present": True,
             "last_seen": now,
@@ -175,8 +176,8 @@ def collected_device_from_cache(
                 interface_type__iexact=type_name,
             ).update(speed_mbps=speed_mbps)
     queryset = cached_interface_queryset(config, present_only=not include_absent)
-    if selected_only:
-        queryset = queryset.filter(selected=True)
+    # Najpierw odtwórz pełne dane: odznaczony LAG może być wymagany przez
+    # wybrany port. Wspólny resolver uwzględni zależności po odczycie cache.
     data.interfaces = [
         CollectedInterface(
             name=row.name,
@@ -198,6 +199,7 @@ def collected_device_from_cache(
             bridge_name=row.bridge_name,
             lag_name=row.lag_name,
             lag_membership_known=row.lag_membership_known,
+            lag_membership_error=row.lag_membership_error,
             selected=row.selected,
             present=row.present,
             last_seen=row.last_seen.isoformat() if row.last_seen else "",
@@ -206,7 +208,12 @@ def collected_device_from_cache(
     ]
     payload = data.to_dict()
     payload["vrrp_groups"] = list(config.cached_vrrp_groups or [])
-    return device_from_dict(payload)
+    data = device_from_dict(payload)
+    if selected_only:
+        data.interfaces = include_required_lags(
+            data.interfaces, [row for row in data.interfaces if row.selected],
+        )
+    return data
 
 
 def collect_cached_config(config, base_data, settings, collector, *, include_unselected=False,
