@@ -157,7 +157,7 @@ class CatalystCenterConfigForm(NetBoxModelForm):
             "enabled", "base_url", "username", "password", "verify_ssl", "ca_bundle",
             "request_timeout", "request_retries", "update_existing", "default_device_role",
             "sync_interfaces", "ignore_disabled_interfaces", "sync_ipv4", "ignore_rfc1918_wan_ips", "sync_ipv6",
-            "sync_mac_addresses", "allow_incomplete_lag_membership",
+            "sync_mac_addresses",
             "preferred_primary_ipv4_interface", "import_device_roles",
             "gps_max_distance_km",
             "sync_interval_hours", "history_keep_days", "tags",

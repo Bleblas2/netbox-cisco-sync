@@ -309,9 +309,8 @@ A selected member interface also includes its required LAG, even when the LAG
 is unchecked or administratively disabled. Preview shows a warning and NetBox
 keeps the source administrative state. Other members are not selected automatically.
 
-Catalyst Center Settings includes **Allow incomplete LAG membership on HTTP 500**,
-disabled by default. When enabled, an HTTP 500 from the port-channel membership
-API does not stop interface collection. Preview and Apply show a warning;
+Catalyst Center continues interface collection when the port-channel membership
+API returns HTTP 500. No extra setting is needed. Preview and Apply show a warning;
 existing NetBox LAG assignments are preserved and new membership is not guessed.
 Authentication, transport, and invalid-response errors still stop collection.
 

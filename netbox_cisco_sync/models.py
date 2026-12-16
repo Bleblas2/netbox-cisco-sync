@@ -175,14 +175,6 @@ class CatalystCenterConfig(NetBoxModel):
         help_text="Enable the Catalyst Center integration, discovery, and scheduled synchronization.",
     )
     update_existing = models.BooleanField(default=False)
-    allow_incomplete_lag_membership = models.BooleanField(
-        default=False,
-        verbose_name="Allow incomplete LAG membership on HTTP 500",
-        help_text=(
-            "Continue importing interfaces if the port-channel membership API returns HTTP 500. "
-            "Show a warning, do not infer members, and preserve existing NetBox LAG assignments."
-        ),
-    )
     sync_interfaces = models.BooleanField(default=True)
     ignore_disabled_interfaces = models.BooleanField(
         default=False,

@@ -74,7 +74,7 @@ class CatalystCenterConnector(BaseConnector):
             try:
                 details = self.client.get_port_channel(device.uuid, interface_id)
             except PortChannelHTTPError as exc:
-                if exc.status_code != 500 or getattr(self.settings, "allow_incomplete_lag_membership", False) is not True:
+                if exc.status_code != 500:
                     raise
                 # Wyjątek dotyczy tylko HTTP 500 tego endpointu. Nie maskujemy
                 # autoryzacji, transportu ani niepoprawnego formatu odpowiedzi.
