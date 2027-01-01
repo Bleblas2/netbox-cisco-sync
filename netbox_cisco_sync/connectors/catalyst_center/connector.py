@@ -1,7 +1,7 @@
 """Implementacja wspólnego kontraktu źródła dla Catalyst Center."""
 
 from ..base import BaseConnector
-from .client import CatalystCenterClient, CatalystCenterError
+from .client import CatalystCenterClient, CatalystCenterError, PortChannelHTTPError
 from .collector import (
     collect_device_interfaces,
     collect_inventory,
@@ -71,7 +71,15 @@ class CatalystCenterConnector(BaseConnector):
             interface_id = raw_by_name[lag.name.casefold()].get("id")
             if not interface_id:
                 raise CatalystCenterError(f"Port channel {lag.name} has no interface ID.")
-            details = self.client.get_port_channel(device.uuid, interface_id)
+            try:
+                details = self.client.get_port_channel(device.uuid, interface_id)
+            except PortChannelHTTPError as exc:
+                if exc.status_code != 500:
+                    raise
+                # Wyjątek dotyczy tylko HTTP 500 tego endpointu. Nie maskujemy
+                # autoryzacji, transportu ani niepoprawnego formatu odpowiedzi.
+                lag.lag_membership_error = "HTTP 500 from Catalyst Center port-channel membership API."
+                details = None
             if details is None:
                 lag.lag_membership_known = False
                 continue

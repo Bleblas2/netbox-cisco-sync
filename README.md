@@ -305,6 +305,15 @@ Each interface is displayed with a checkbox. Rules in
 discard collected data. They only make matching interfaces unchecked by
 default. An explicit operator selection takes priority.
 
+A selected member interface also includes its required LAG, even when the LAG
+is unchecked or administratively disabled. Preview shows a warning and NetBox
+keeps the source administrative state. Other members are not selected automatically.
+
+Catalyst Center continues interface collection when the port-channel membership
+API returns HTTP 500. No extra setting is needed. Preview and Apply show a warning;
+existing NetBox LAG assignments are preserved and new membership is not guessed.
+Authentication, transport, and invalid-response errors still stop collection.
+
 Each platform Settings page also provides **Ignore RFC1918 IP on WAN
 interfaces**. When enabled, an IPv4 address from `10.0.0.0/8`,
 `172.16.0.0/12`, or `192.168.0.0/16` is not created as an IPAM `IPAddress` on
@@ -330,7 +339,7 @@ available there for detailed inspection and future documentation updates.
 - A physical interface wins when vManage reports the same address on `Tunnel0`.
 - IPv6 without an explicit prefix is reported and skipped rather than guessed.
 - **Ignore disabled interfaces** skips administratively disabled interfaces and
-  their dependent IP, MAC, and FHRP data.
+  their dependent IP, MAC, and FHRP data, except LAGs required by selected members.
 - **Ignore RFC1918 IP on WAN interfaces** preserves the WAN Interface but skips
   its RFC1918 `IPAddress`, records the address in the Interface description,
   and excludes it from Preview counters and primary IPv4 selection.

@@ -1,9 +1,11 @@
 # Publishing
 
-The package version is `1.0.3`. Keep `pyproject.toml`,
+The package version is `1.0.3.2`. Keep `pyproject.toml`,
 `netbox_cisco_sync/__init__.py`, `README.md`, `COMPATIBILITY.md`, and this
 publishing guide in sync. Keep older releases in the compatibility matrix.
 The supported NetBox range for this release is `4.6.0` to `4.7.6`.
+Update both `project.version` in `pyproject.toml` and `__version__` in the plugin.
+Restart NetBox and its workers after installation to load the updated code.
 
 ## Before making the repository public
 
@@ -45,5 +47,5 @@ this process. Use the Installation checks workflow for validation without public
 Regression tests remain local and are excluded from Git, the source archive,
 and Docker builds. Run them in the local demo environment before release.
 
-Use a release tag that matches the package version, such as `v1.0.3`, and
+Use a release tag that matches the package version, such as `v1.0.3.2`, and
 describe supported platforms, compatibility, and migration limits in its notes.

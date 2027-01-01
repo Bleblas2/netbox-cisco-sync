@@ -464,6 +464,7 @@ class DiscoveredInterface(NetBoxModel):
     bridge_name = models.CharField(max_length=255, blank=True)
     lag_name = models.CharField(max_length=255, blank=True)
     lag_membership_known = models.BooleanField(default=True)
+    lag_membership_error = models.CharField(max_length=255, blank=True, default="")
     selected = models.BooleanField(default=True)
     present = models.BooleanField(default=True)
     last_seen = models.DateTimeField(null=True, blank=True)

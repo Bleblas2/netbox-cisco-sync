@@ -141,6 +141,7 @@ def syncable_interface_rows(rows, settings, config=None, selected_names=None):
     if not settings.sync_interfaces:
         return []
 
+    rows = list(rows)
     selected = []
     for row in rows:
         if not getattr(row, "present", True):
@@ -158,7 +159,26 @@ def syncable_interface_rows(rows, settings, config=None, selected_names=None):
         ):
             continue
         selected.append(row)
-    return selected
+    return include_required_lags(rows, selected, settings)
+
+
+def include_required_lags(rows, selected, settings=None):
+    """Uzupełnij wybór o obecne LAG-i wskazane przez porty członkowskie."""
+    # Zależny port wymaga nadrzędnego LAG nawet wtedy, gdy LAG jest wyłączony
+    # lub odznaczony. Nie zmieniamy jego rzeczywistego stanu administracyjnego.
+    required = {
+        str(getattr(row, "lag_name", "") or "").casefold()
+        for row in selected
+    } - {""}
+    selected_ids = {id(row) for row in selected}
+    return [
+        row for row in rows
+        if id(row) in selected_ids or (
+            row.name.casefold() in required
+            and getattr(row, "present", True)
+            and interface_type(row, settings) == "lag"
+        )
+    ]
 
 
 def filter_collected_data(data, settings, config=None, selected_names=None):

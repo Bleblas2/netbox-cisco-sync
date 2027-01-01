@@ -10,6 +10,14 @@ class CatalystCenterError(ConnectorError):
     """Kontrolowany błąd komunikacji prezentowany użytkownikowi w NetBox."""
 
 
+class PortChannelHTTPError(CatalystCenterError):
+    """Zachowaj status HTTP bez rozpoznawania błędów po treści komunikatu."""
+
+    def __init__(self, message, status_code):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 class CatalystCenterClient:
     def __init__(self, settings):
         init_controller_client(self, settings)
@@ -135,7 +143,10 @@ class CatalystCenterClient:
             return None
         if not response.ok:
             snippet = response.text[:300].replace("\n", " ")
-            raise CatalystCenterError(f"GET {path} failed (HTTP {response.status_code}): {snippet}")
+            raise PortChannelHTTPError(
+                f"GET {path} failed (HTTP {response.status_code}): {snippet}",
+                response.status_code,
+            )
         try:
             payload = response.json()
         except ValueError as exc:

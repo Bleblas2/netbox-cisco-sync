@@ -13,7 +13,7 @@ from .models import (
     VmanageSyncConfig,
 )
 from .interface_cache import cached_interface_queryset
-from .sync.interfaces import selected_interface_names
+from .sync.interfaces import selected_interface_names, syncable_interface_rows
 
 
 class InterfaceSelectionFormMixin:
@@ -22,6 +22,7 @@ class InterfaceSelectionFormMixin:
     def __init__(self, *args, interface_rows=(), source_settings=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.interface_rows = list(interface_rows)
+        self.source_settings = source_settings
         choices = [
             (row.name, row.name)
             for row in self.interface_rows
@@ -43,6 +44,17 @@ class InterfaceSelectionFormMixin:
                 source_settings,
                 config=self.instance,
             )
+
+    def clean_interfaces(self):
+        """Zapisz również LAG-i wymagane przez wybrane porty członkowskie."""
+        selected = self.cleaned_data["interfaces"]
+        if self.source_settings is None:
+            return selected
+        effective = syncable_interface_rows(
+            self.interface_rows, self.source_settings,
+            config=self.instance, selected_names=selected,
+        )
+        return list(dict.fromkeys([*selected, *(row.name for row in effective)]))
 
     def save(self, commit=True):
         """Zapisz ręczne decyzje bez usuwania wyborów portów chwilowo nieobecnych."""
